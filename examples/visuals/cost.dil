@@ -1,0 +1,13 @@
+const [rides, setRides] = useState(18);
+const single = 4 * rides;
+const pass = 36 + rides;
+const savings = Math.abs(single - pass);
+return <card gap={3}>
+  <title>When does a bike pass pay off?</title>
+  <caption>Compare $4 per ride with a $36 monthly pass plus $1 per ride.</caption>
+  <bar label="Pay per ride" value={single} max={120} prefix="$" color="neutral"/>
+  <bar label="Monthly pass" value={pass} max={120} prefix="$"/>
+  <slider label="Rides per month" min={0} max={30} value={rides} onChange={setRides}/>
+  <metric label={single === pass ? "Same price" : single > pass ? "Save with a pass" : "Save by paying per ride"}
+    value={savings} prefix="$" suffix=" / month" note="The plans break even at 12 rides."/>
+</card>

@@ -1,0 +1,27 @@
+const [sum, setSum] = useState(7);
+const [atLeast, setAtLeast] = useState(false);
+const faces = [1, 2, 3, 4, 5, 6];
+const pairs = faces.flatMap(a => faces.map(b => ({
+  a, b, hit: atLeast ? a + b >= sum : a + b === sum,
+})));
+const count = pairs.filter(pair => pair.hit).length;
+const goal = (atLeast ? "at least " : "exactly ") + sum;
+return <card gap={3}>
+  <title>Rolling two fair dice</title>
+  <caption>Rows show one die, columns the other. Each cell shows their sum.</caption>
+  <svg viewBox="0 0 318 168" ariaLabel={"Highlighted pairs add up to " + goal + "."}>
+    {faces.map(n => <g key={n} textAnchor="middle" fontSize="11" fill="secondary">
+      <text x={44 + (n-1)*49} y="13">{n}</text>
+      <text x="9" y={35 + (n-1)*25}>{n}</text>
+    </g>)}
+    {pairs.map(({a,b,hit}) => <g key={a*10+b} transform={`translate(${21+(b-1)*49} ${20+(a-1)*25})`}>
+      <rect width="46" height="22" rx="4" fill={hit ? "accent" : "surface-secondary"}/>
+      <text x="23" y="15" textAnchor="middle" fontSize="11" fontWeight={hit ? 700 : 400}
+        fill={hit ? "on-accent" : "primary"}>{a+b}</text>
+    </g>)}
+  </svg>
+  <slider label="Target sum" value={sum} min={2} max={12} onChange={setSum}/>
+  <checkbox label="Include higher sums" checked={atLeast} onChange={setAtLeast}/>
+  <metric label={"Chance of rolling " + goal} value={(100 * count / pairs.length).toFixed(1) + "%"}
+    note={count + " of " + pairs.length + " equally likely outcomes"}/>
+</card>

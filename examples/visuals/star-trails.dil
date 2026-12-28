@@ -1,0 +1,26 @@
+const [minutes, setMinutes] = useState(15);
+const angle = minutes * 0.25;
+const stars = Array.from({ length: 96 }, (_, i) => ({
+  radius: 13 + (i * 43) % 157,
+  start: i * 137.51 * Math.PI / 180,
+}));
+return <card gap={3}>
+  <title>Star trails from a fixed camera</title>
+  <svg viewBox="0 0 320 136" ariaLabel="Stars trace concentric arcs around the celestial pole. Stars farther out leave longer trails.">
+    <rect width="320" height="136" rx="8" fill="#101b32"/>
+    {stars.map(({ radius, start }, i) => {
+      const end = start + angle * Math.PI / 180;
+      const x = t => 152 + radius * Math.cos(t);
+      const y = t => 54 + radius * Math.sin(t);
+      return <path key={i} d={`M${x(start)} ${y(start)} A${radius} ${radius} 0 0 1 ${x(end)} ${y(end)}`}
+        fill="none" stroke={i % 5 === 0 ? "#ffd197" : "#b9dcff"}
+        strokeWidth={0.65 + (i % 4) * 0.36} strokeLinecap="round" opacity={0.58 + (i % 4) * 0.14}/>;
+    })}
+    <circle cx="152" cy="54" r="2" fill="#fff"/>
+    <path d="M0 117L25 105 45 110 96 91 119 107 162 100 195 112 250 95 269 107 302 99 320 112V136H0Z" fill="#223955"/>
+    <path d="M0 123L50 101 108 122 176 109 201 114 221 104 269 121 320 106V136H0Z" fill="#081023"/>
+  </svg>
+  <slider label="Exposure" min={5} max={120} step={5} value={minutes} suffix=" min" onChange={setMinutes}/>
+  <metric label="Approximate rotation" value={angle.toFixed(2) + "°"}/>
+  <follow-up prompt={`How can I reduce noise in a ${minutes}-minute exposure of star trails?`}>Ask about camera settings</follow-up>
+</card>

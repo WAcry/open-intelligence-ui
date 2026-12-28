@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playground · Open Intelligence UI</title>
+  <style>/* CSS */</style>
+</head>
+<body>
+  <header>
+    <svg id="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+      <ellipse cx="16" cy="16" rx="15" ry="7" transform="rotate(45 16 16)"/>
+      <ellipse cx="16" cy="16" rx="15" ry="7" transform="rotate(-45 16 16)"/>
+    </svg>
+    <h1>Open Intelligence UI</h1>
+    <span id="section">Playground</span>
+    <button id="theme" aria-label="Dark mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+    </button>
+  </header>
+  <nav aria-label="Examples">
+    <button data-example="stars">Star trails</button>
+    <button data-example="cost">Bike pass</button>
+    <button data-example="cooling">Coffee</button>
+    <button data-example="dice">Dice</button>
+  </nav>
+  <main>
+    <section aria-label="Preview">
+      <div class="toolbar">
+        <div class="switch">
+          <button id="web" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20"/></svg>Web</button>
+          <button id="tui" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Terminal</button>
+        </div>
+        <button id="stream" title="Simulate an assistant writing this block">
+          <svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>
+          <span>Stream</span>
+        </button>
+      </div>
+      <div id="stage">
+        <div id="preview"></div>
+        <div id="console" hidden>
+          <pre id="screen" tabindex="0" aria-label="Terminal preview" aria-describedby="keys"></pre>
+          <div id="keys">
+            <button data-key="tab">Tab</button>
+            <button data-key="left" aria-label="Left">←</button>
+            <button data-key="right" aria-label="Right">→</button>
+            <button data-key="enter">Enter</button>
+          </div>
+        </div>
+        <div id="draft" hidden>
+          <label for="message">Local draft</label>
+          <button id="close">Dismiss</button>
+          <textarea id="message" rows="2"></textarea>
+        </div>
+      </div>
+    </section>
+    <section aria-label="Editor">
+      <div class="toolbar">
+        <label for="source">DIL source</label>
+        <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reset</button>
+        <button id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg><span>Copy</span></button>
+      </div>
+      <div id="editor">
+        <pre id="lines" aria-hidden="true"></pre>
+        <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="status" role="status">Loading runtime…</span>
+    <span>Local execution · No model calls</span>
+  </footer>
+  <script type="module">/* JS */</script>
+</body>
+</html>

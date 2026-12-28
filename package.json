@@ -1,0 +1,90 @@
+{
+  "name": "open-intelligence-ui",
+  "version": "0.1.0-alpha.0",
+  "description": "Local interactive visuals for Markdown conversations on the web and in terminals.",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:WAcry/open-intelligence-ui",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "files": [
+    "src",
+    "bin",
+    "skills",
+    "docs",
+    "examples/visuals",
+    "examples/pi",
+    "src/core/bootstrap.js",
+    "dist/viewer.html",
+    "examples/tern",
+    "examples/stdio.py"
+  ],
+  "bin": {
+    "oiui": "./bin/oiui.js"
+  },
+  "exports": {
+    ".": "./src/core/index.js",
+    "./core": "./src/core/index.js",
+    "./web": "./src/web/index.js",
+    "./style.css": "./src/web/style.css",
+    "./react": "./src/react/index.js",
+    "./remark": "./src/remark/index.js",
+    "./terminal": "./src/terminal/index.js",
+    "./prompt": "./src/prompt.js",
+    "./svg": "./src/graphics/svg.js",
+    "./tern": "./src/tern/index.js"
+  },
+  "scripts": {
+    "prepare": "node scripts/build-guest.mjs && node scripts/build-viewer.mjs",
+    "test": "node --test tests/*.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run prepare && node scripts/build-playground.mjs"
+  },
+  "peerDependencies": {
+    "@stencil-hq/tern": "^1.0.5",
+    "playwright": ">=1.50.0",
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    },
+    "@stencil-hq/tern": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@jitl/quickjs-singlefile-browser-release-sync": "0.32.0",
+    "acorn": "8.16.0",
+    "acorn-jsx": "5.3.2",
+    "astring": "1.9.0",
+    "chart.js": "4.6.3",
+    "eslint-scope": "8.4.0",
+    "katex": "0.16.45",
+    "lucide": "1.94.0",
+    "mdast-util-from-markdown": "2.0.3",
+    "mdast-util-gfm": "3.1.0",
+    "mdast-util-math": "3.0.0",
+    "micromark-extension-gfm": "3.0.0",
+    "micromark-extension-math": "3.1.0",
+    "quickjs-emscripten-core": "0.32.0",
+    "string-width": "^7.2.0"
+  },
+  "devDependencies": {
+    "@stencil-hq/tern": "1.0.5",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "esbuild": "0.27.7",
+    "playwright": "1.59.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remark-parse": "^11.0.0",
+    "typescript": "^5.9.3",
+    "unified": "^11.0.5"
+  },
+  "types": "./src/core/index.d.ts"
+}

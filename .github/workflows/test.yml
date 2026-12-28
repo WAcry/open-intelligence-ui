@@ -1,0 +1,38 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Check installed package
+        run: |
+          archive="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+          cd "$RUNNER_TEMP"
+          mkdir consumer
+          cd consumer
+          npm init -y
+          npm install "../$archive"
+          node_modules/.bin/oiui render node_modules/open-intelligence-ui/examples/visuals/cost.dil --columns 56
+          node_modules/.bin/oiui render node_modules/open-intelligence-ui/examples/visuals/star-trails.dil --format html > viewer.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: playground
+          path: dist/playground.html
+          if-no-files-found: error

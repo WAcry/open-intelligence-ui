@@ -1,0 +1,4 @@
+node_modules/
+src/core/bootstrap.js
+*.tgz
+dist/

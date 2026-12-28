@@ -1,0 +1,21 @@
+const [halfLife, setHalfLife] = useState(15);
+const temperature = (minutes, half) => 20 + 72 * Math.pow(0.5, minutes / half);
+const samples = Array.from({ length: 7 }, (_, i) => ({
+  time: i * 5 + " min",
+  open: Number(temperature(i * 5, 10).toFixed(1)),
+  covered: Number(temperature(i * 5, halfLife).toFixed(1)),
+}));
+return <card gap={3}>
+  <title>How quickly does coffee cool?</title>
+  <caption>Model in °C. Coffee cools from 92°C toward room temperature (20°C). In an open cup the gap halves every 10 minutes.</caption>
+  <chart data={samples} height={205} xAxis="time" yAxis={{ min: 20, max: 100 }}
+    series={[
+      { type: "line", dataKey: "open", label: "Open cup", color: "neutral" },
+      { type: "line", dataKey: "covered", label: "With a lid", color: "accent" },
+    ]}/>
+  <slider label="Time to halve, lid on" min={10} max={30} step={5} value={halfLife} suffix=" min" onChange={setHalfLife}/>
+  <grid minChildWidth={125} gap={3}>
+    <metric label="Open after 30 min" value={samples[6].open} suffix="°C"/>
+    <metric label="Lid on after 30 min" value={samples[6].covered} suffix="°C" color="accent"/>
+  </grid>
+</card>
