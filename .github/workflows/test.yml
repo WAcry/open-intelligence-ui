@@ -9,10 +9,10 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -31,7 +31,7 @@ jobs:
           npm install "../$archive"
           node_modules/.bin/oiui render node_modules/open-intelligence-ui/examples/visuals/cost.dil --columns 56
           node_modules/.bin/oiui render node_modules/open-intelligence-ui/examples/visuals/star-trails.dil --format html > viewer.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: playground
           path: dist/playground.html
