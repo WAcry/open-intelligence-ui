@@ -1,12 +1,43 @@
-import { buildHtml } from './build-html.mjs'
+import { mkdir, readFile } from 'node:fs/promises'
+import { build } from 'esbuild'
+import pkg from '../package.json' with { type: 'json' }
 
-await buildHtml('viewer', 'src/cli/viewer.js', `<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Open Intelligence UI</title>
-<style>/* CSS */
-body{margin:0;padding:16px;background:light-dark(#fff,#191b20)}
-main{max-width:960px;margin:auto}
-</style>
-<main></main>
-<script id="program" type="application/json">__PROGRAM__</script>
-<script type="module">/* JS */</script></html>`)
+await mkdir('dist', { recursive: true })
+const shared = {
+  bundle: true,
+  format: 'esm',
+  target: 'es2022',
+  minify: true,
+}
+
+// The control sheet and the math fonts travel with the element. Modern WebViews
+// can all read WOFF2, so omit the two older copies of each font.
+const css = await build({
+  ...shared,
+  entryPoints: ['src/element/style.css'],
+  write: false,
+  loader: { '.woff2': 'dataurl' },
+  plugins: [{
+    name: 'woff2',
+    setup(build) {
+      build.onLoad({ filter: /katex\.css$/ }, async ({ path }) => ({
+        contents: (await readFile(path, 'utf8')).replace(/format\("woff2"\),[^;]+/g, 'format("woff2")'),
+        loader: 'css',
+      }))
+    },
+  }],
+})
+
+await build({
+  ...shared,
+  entryPoints: ['src/element/index.js'],
+  outfile: 'dist/oiui.js',
+  keepNames: true,
+  define: { OIUI_STYLES: JSON.stringify(css.outputFiles[0].text) },
+})
+await build({
+  ...shared,
+  entryPoints: ['src/mcp/app.js'],
+  outfile: 'dist/mcp.js',
+  define: { OIUI_VERSION: JSON.stringify(pkg.version) },
+})

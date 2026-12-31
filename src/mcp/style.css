@@ -1,0 +1,31 @@
+body {
+  color: var(--color-text-primary, light-dark(#20242a, #f2f4f9));
+  font-family: var(--font-sans, system-ui, sans-serif);
+  background: transparent;
+  padding: 2px;
+  --oiui-font: var(--font-sans, system-ui, sans-serif);
+  --oiui-background: var(--color-background-primary, light-dark(white, #191b20));
+  --oiui-foreground: var(--color-text-primary, light-dark(#20242a, #f2f4f9));
+  --oiui-muted: var(--color-text-secondary, light-dark(#59616e, #b3bbc8));
+}
+main { max-width: none; }
+[role=status], section { padding: 8px; }
+[role=status], section div { font-size: 13px; color: var(--oiui-muted); }
+summary { margin: 6px 8px; cursor: pointer; font-size: 13px; color: var(--oiui-muted); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--font-mono, monospace); }
+label { font-weight: 600; }
+textarea {
+  display: block;
+  padding: 10px;
+  margin: 6px 0;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border-radius: 8px;
+  border: 1px solid var(--oiui-muted);
+  font: inherit;
+  background: var(--oiui-background);
+  color: inherit;
+}
+section div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+button { padding: 6px; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; }

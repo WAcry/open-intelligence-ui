@@ -1,22 +1,9 @@
 import variant from '@jitl/quickjs-singlefile-browser-release-sync'
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core'
-import { check, DilError, MAX_DEPTH, MAX_CODE, MAX_ITEMS, validateProps } from './grammar.js'
+import { check, DilError, MAX_CODE, validateTree } from './grammar.js'
 import bootstrap from './bootstrap.js'
 
 const engine = await newQuickJSWASMModuleFromVariant(variant)
-
-function validateTree(tree) {
-  let remaining = MAX_ITEMS
-  function visit(node, svg, depth) {
-    if (typeof node === 'string') return
-    check(node && typeof node.type === 'string' && Array.isArray(node.children) && node.props &&
-      typeof node.props === 'object' && !Array.isArray(node.props), 'Invalid component tree')
-    check(depth <= MAX_DEPTH && --remaining >= 0, 'Component tree limit exceeded')
-    validateProps(node.type, node.props, svg)
-    for (const child of node.children) visit(child, svg || node.type === 'svg', depth + 1)
-  }
-  visit(tree, false, 0)
-}
 
 export class LocalRunner {
   #vm

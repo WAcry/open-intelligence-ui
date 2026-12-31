@@ -57,7 +57,9 @@ test('serializes one validated SVG with concrete colors, text, local references 
   assert.match(xml, /fill="url\(#sky\)"/)
   assert.match(xml, /font-size="12">x &lt; y/)
   assert.doesNotMatch(xml, /onClick|style=/)
-  assert.notEqual(xml, serializeSvg(svg, 'dark'))
+  const dark = serializeSvg(svg, 'dark')
+  assert.match(dark, /color="#eef3fa" fill="currentColor"/)
+  assert.notEqual(xml, dark)
 })
 
 test('dense non-overlapping SVG cells fit within the component budget', t => {

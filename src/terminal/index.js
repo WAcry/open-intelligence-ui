@@ -1,19 +1,6 @@
-import { createSession } from '../core/index.js'
-import { formatValue, optionData } from '../core/fields.js'
+import { attach } from '../core/session.js'
+import { content, formatValue, optionData, tableRows } from '../core/fields.js'
 import { chart, layout, plain } from './layout.js'
-
-function content(node) {
-  if (!node) return ''
-  if (typeof node === 'string') return node
-  const { props: p, children, type } = node
-  if (type === 'metric' || type === 'bar') return formatValue(p, p.value)
-  if (type === 'svg') {
-    const description = children.find(n => n.type === 'desc') ?? children.find(n => n.type === 'title')
-    return p.ariaLabel || p['aria-label'] || content(description) || '[Diagram]'
-  }
-  if (type === 'image') return p.alt || p.ariaLabel || '[Image]'
-  return children.map(content).join('') || p.label || p.ariaLabel || p['aria-label'] || ''
-}
 
 function sliderStep(p, direction) {
   const min = Number(p.min ?? 0), max = Number(p.max ?? 100)
@@ -34,7 +21,7 @@ function project(tree, dispatch, onDraft) {
     const label = p.label ?? p.ariaLabel ?? p['aria-label']
     const value = p.value ?? p.defaultValue
     function control(text, action, fraction) {
-      rows.push({ path, text, fraction, action: p.disabled || p.loading ? undefined : action })
+      rows.push({ path, text, fraction, action: !dispatch || p.disabled || p.loading ? undefined : action })
     }
     switch (type) {
       case 'slider': {
@@ -66,6 +53,7 @@ function project(tree, dispatch, onDraft) {
         return
       }
       case 'button': case 'pressable': case 'link':
+        if (!dispatch) return
         control('[ ' + content(node) + ' ]', p.onClick && { activate: () => dispatch(p.onClick) })
         return
       case 'follow-up': {
@@ -84,8 +72,8 @@ function project(tree, dispatch, onDraft) {
         rows.push(...chart(p))
         return
       case 'table': {
-        const entries = children.flatMap(n => n.type === 'table-section' ? n.children : [n])
-        rows.push({ table: entries.filter(n => n.type === 'table-row').map(n => n.children.map(content)) })
+        const { headers, cells } = tableRows(children)
+        rows.push({ table: headers.length ? [headers, ...cells] : cells })
         return
       }
       case 'input': case 'textarea': case 'date-picker': case 'chip-input':
@@ -111,8 +99,13 @@ function project(tree, dispatch, onDraft) {
   return rows
 }
 
+// Static readers should see the values without a cursor or inactive buttons.
+export function textSnapshot(tree, columns = 80) {
+  return layout(project(tree), columns).join('\n')
+}
+
 export function createTerminal(source, { onDraft, theme = 'light' } = {}) {
-  const session = createSession(source, { theme })
+  const { session, release } = attach(source, { theme })
   let rows, controls, focus
   function update({ tree }) {
     rows = project(tree, dispatch, onDraft)
@@ -141,7 +134,7 @@ export function createTerminal(source, { onDraft, theme = 'light' } = {}) {
       return true
     },
     dispose() {
-      session.dispose()
+      release?.()
       rows = controls = []
       focus = undefined
     },

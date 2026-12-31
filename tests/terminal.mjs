@@ -91,6 +91,15 @@ test('text fits terminal columns and controls cannot emit escape sequences', t =
   assert.equal(view.input('tab'), false)
 })
 
+test('text-only views retain unlabeled diagram text and prefer an authored description', t => {
+  const view = open(t, `
+    <card>
+      <svg><text>Open</text><g><text>Closed</text><text>Open</text></g></svg>
+      <svg ariaLabel="Weekly totals"><text>Monday</text></svg>
+    </card>`)
+  assert.deepEqual(view.render(48), ['Open · Closed', 'Weekly totals'])
+})
+
 test('charts preserve categories, numeric labels, negative values and table column alignment', t => {
   const view = open(t, `
     <card>

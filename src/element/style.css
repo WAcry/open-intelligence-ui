@@ -1,0 +1,5 @@
+@import '../web/style.css';
+@import 'katex/dist/katex.css';
+
+:host { display: block; min-width: 0; }
+:host([hidden]), .dil-root[data-still] [data-dil=follow-up], :host(:not([drafts])) [data-dil=follow-up] { display: none; }

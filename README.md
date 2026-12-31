@@ -1,14 +1,14 @@
 # Open Intelligence UI
 
-**Interactive diagrams, charts and calculators in Markdown conversations.**
+**Interactive diagrams, charts and calculators for chat applications.**
 
-An assistant writes a fenced `dil` block. The reader moves a slider, changes a setting or asks a follow-up about the result. Calculations run locally. The original Markdown is enough to replay the visual later, even offline.
+An assistant writes a small `dil` program in Markdown or calls `render_visual` through MCP. The reader can explore a result with a slider, a keyboard or the host's own controls. Calculations run locally. Each interaction works without another model call.
 
 ![The same editable star trail program running in the Web playground](docs/playground.png)
 
 ## Try it
 
-Use Node.js 22.12 or later for the examples. From a checkout, run:
+Use Node.js 22.12 or later for the examples. Start from a checkout.
 
 ```sh
 git clone https://github.com/WAcry/open-intelligence-ui.git
@@ -17,14 +17,27 @@ npm ci
 npm run build
 ```
 
-Open `dist/playground.html` in a browser. Drag the exposure slider, switch to the terminal, edit the program or interrupt a simulated stream. Everything runs from the file.
+Open `dist/playground.html` in a browser. Set the exposure to 20 minutes. Switch between Web, A2UI and Terminal. The same session follows you. Try the arrow keys or replay an AG-UI stream. The file runs offline.
 
-To render a program directly from the checkout:
+The [Test workflow](https://github.com/WAcry/open-intelligence-ui/actions/workflows/test.yml) also provides the playground and the standalone Web Component as build artifacts.
+
+To try the command line, render a program directly from the checkout.
 
 ```sh
 node bin/oiui.js render examples/visuals/cost.dil
 node bin/oiui.js render examples/visuals/star-trails.dil --format html > stars.html
 ```
+
+## Choose an integration
+
+| Your host | Start here |
+| --- | --- |
+| MCP Apps client | [Add one stdio server](docs/protocols.md#mcp-apps). Clients without a view get a text result. |
+| Browser or desktop WebView | [Load one script](docs/embedding.md#web-component) and set the `source` property on `<oiui-visual>`. |
+| Native widgets | [A2UI 1.0 Basic Catalog](docs/protocols.md#a2ui-10) with local or submitted edits |
+| Streaming chat | [AG-UI and ACP v1](docs/protocols.md#message-streams) for assistant text and per-block previews |
+| Text and graphics terminals | [Keyboard panels](docs/terminal.md), [Tern](examples/tern/), [Kitty, iTerm2 and SIXEL](docs/terminal.md#export-a-visual) |
+| Other languages | [Drive the helper process](docs/terminal.md#drive-a-session-from-another-language) with JSON lines |
 
 ## What the assistant writes
 
@@ -57,16 +70,7 @@ visual.update({ theme: 'dark' })
 visual.dispose()
 ```
 
-| Host | Entry point | Example or guide |
-| --- | --- | --- |
-| Browser | `/web`, `/style.css` | [DOM, themes and streaming](docs/embedding.md) |
-| React | `/react` | [Visual component](docs/embedding.md#react) |
-| Markdown | `/remark` | [Find real fences and track their boundaries](docs/embedding.md#markdown) |
-| Text terminal | `/terminal` | [Keyboard controls](docs/terminal.md) · [Pi extension](examples/pi/) |
-| Tern | `/tern` | [Native TSP components](examples/tern/) |
-| Rust, Go, Python and other hosts | `oiui stdio` | [Line protocol](docs/terminal.md#drive-a-session-from-another-language) |
-| Image or file viewer | `oiui render` | [PNG, SVG, HTML, Kitty, iTerm2 and ACP](docs/terminal.md#export-a-visual) |
-| Custom renderer | `/core`, `/svg` | [Session API](docs/embedding.md#custom-renderers) |
+See [DOM, React and Markdown](docs/embedding.md) for framework integration, [protocols](docs/protocols.md) for existing chat clients and [custom renderers](docs/embedding.md#custom-renderers) for the session API.
 
 The compiler turns each program into a local QuickJS session. The renderer receives a component tree and short-lived event handles. The host controls focus, message storage and sending. A visual can prepare an editable draft. It cannot send a message by itself.
 
@@ -88,6 +92,6 @@ npm run typecheck
 npm test
 ```
 
-Run `npm run build` after changing the runtime or examples to refresh the standalone files. The tests exercise the compiler, model examples, browser, React, terminal, TSP and CLI.
+Run `npm run build` after changing the runtime or examples to refresh the standalone files. The tests cover the compiler, authoring examples, browser views, terminal protocols, MCP Apps, A2UI rendering and message streams.
 
 [MIT license](LICENSE)

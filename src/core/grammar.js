@@ -136,3 +136,16 @@ export const MAX_ITEMS = 4096
 export function check(condition, message, node) {
   if (!condition) throw new DilError(message, node)
 }
+
+export function validateTree(tree) {
+  let remaining = MAX_ITEMS
+  function visit(node, svg, depth) {
+    if (typeof node === 'string') return
+    check(node && typeof node.type === 'string' && Array.isArray(node.children) && node.props &&
+      typeof node.props === 'object' && !Array.isArray(node.props), 'Invalid component tree')
+    check(depth <= MAX_DEPTH && --remaining >= 0, 'Component tree limit exceeded')
+    validateProps(node.type, node.props, svg)
+    for (const child of node.children) visit(child, svg || node.type === 'svg', depth + 1)
+  }
+  visit(tree, false, 0)
+}

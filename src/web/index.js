@@ -1,5 +1,5 @@
-import { compile, previewSource } from '../core/compiler.js'
-import { LocalRunner } from '../core/runner.js'
+import { previewSource } from '../core/compiler.js'
+import { createSession, attach } from '../core/session.js'
 import { createRenderer } from './renderer.js'
 
 const PREVIEW_INTERVAL_MS = 150
@@ -11,7 +11,7 @@ export function mount(container, options) {
   pane.className = 'dil-root'
   container.append(pane)
   const observer = new ResizeObserver(() => refresh())
-  let props, view, runner, timer, mediaKey, lastPreview
+  let props, view, runner, release, timer, mediaKey, lastPreview
   let disposed = false
 
   function reset() {
@@ -20,15 +20,15 @@ export function mount(container, options) {
     observer.disconnect()
     if (view) view.dispose()
     else pane.replaceChildren()
-    runner?.dispose()
-    view = runner = undefined
+    release?.()
+    view = runner = release = undefined
   }
 
   function showSource(error) {
     reset()
     pane.inert = false
     const pre = document.createElement('pre')
-    pre.textContent = props.source
+    pre.textContent = typeof props.source === 'string' ? props.source : props.source.source
     if (!error) {
       pane.append(pre)
       return
@@ -79,8 +79,8 @@ export function mount(container, options) {
     try {
       const source = previewSource(props.source)
       if (!source || source === lastPreview) return
-      const sample = new LocalRunner(compile(source), layout())
-      snapshot = sample.getSnapshot()
+      const sample = createSession(source, layout())
+      snapshot = sample.snapshot()
       sample.dispose()
       lastPreview = source
     } catch {
@@ -92,9 +92,11 @@ export function mount(container, options) {
   function update(patch) {
     if (disposed) return
     const old = props
-    props = { ...props, ...patch }
-    props.phase ??= 'ready'
-    props.theme ??= 'light'
+    const next = { ...props, ...patch }
+    next.phase ??= 'ready'
+    next.theme ??= 'light'
+    if (next.phase !== 'ready' && typeof next.source !== 'string') throw new Error('A live session needs the ready phase')
+    props = next
     pane.dataset.theme = props.theme
     if (old?.phase === props.phase) {
       if (props.phase === 'preview' && view) {
@@ -106,7 +108,7 @@ export function mount(container, options) {
       }
       if (old.source === props.source) {
         if (old.theme !== props.theme) refresh()
-        else if (runner && !!old.onDraft !== !!props.onDraft) draw(runner.getSnapshot())
+        else if (runner && !!old.onDraft !== !!props.onDraft) draw(runner.snapshot())
         return
       }
     }
@@ -119,12 +121,15 @@ export function mount(container, options) {
     try {
       const data = layout()
       mediaKey = JSON.stringify(data)
-      runner = new LocalRunner(compile(props.source), data)
-      draw(runner.getSnapshot())
+      const attached = attach(props.source, data)
+      runner = attached.session
+      release = attached.release
+      draw(runner.snapshot())
       observer.observe(pane)
     } catch (error) {
-      showSource(error)
+      return showSource(error)
     }
+    props.onReady?.()
   }
 
   update(options)

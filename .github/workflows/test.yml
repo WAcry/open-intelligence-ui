@@ -29,10 +29,23 @@ jobs:
           cd consumer
           npm init -y
           npm install "../$archive"
+          node --input-type=module <<'JS'
+          import 'open-intelligence-ui/element'
+          import { createA2UI } from 'open-intelligence-ui/a2ui'
+          import { createTerminal } from 'open-intelligence-ui/terminal'
+          import { createSession } from 'open-intelligence-ui'
+          import 'open-intelligence-ui/mcp'
+          const session = createSession('<title>Installed</title>')
+          createTerminal(session).dispose()
+          createA2UI(session, { surfaceId: 'check' }).dispose()
+          session.dispose()
+          JS
           node_modules/.bin/oiui render node_modules/open-intelligence-ui/examples/visuals/cost.dil --columns 56
           node_modules/.bin/oiui render node_modules/open-intelligence-ui/examples/visuals/star-trails.dil --format html > viewer.html
       - uses: actions/upload-artifact@v7
         with:
           name: playground
-          path: dist/playground.html
+          path: |
+            dist/playground.html
+            dist/oiui.js
           if-no-files-found: error

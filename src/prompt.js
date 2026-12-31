@@ -1,7 +1,9 @@
 export function getInstructions({ target = 'web', followUp = false } = {}) {
-  const medium = target === 'terminal'
-    ? 'For text terminals, favor labeled metrics, bars, tables and keyboard controls. Keep key values outside graphics.'
-    : 'Use `chart` for series or `svg` with `viewBox` and `ariaLabel` for diagrams. Keep key values outside graphics.'
+  const medium = {
+    web: 'Use `chart` for series or `svg` with `viewBox` and `ariaLabel` for diagrams.',
+    terminal: 'For text terminals, favor labeled metrics, bars, tables and keyboard controls.',
+    a2ui: 'Prefer labeled controls, cards, metrics and short tables. Use controlled values and onChange. Give SVG a viewBox and ariaLabel. Put actions on buttons outside the drawing.',
+  }[target]
   const draft = followUp
     ? ' A follow-up opens an editable draft. Include the current inputs in its prompt.'
     : ''
@@ -11,7 +13,7 @@ export function getInstructions({ target = 'web', followUp = false } = {}) {
 
   return `Use a fenced \`dil\` block when a visual or interactive calculation helps. State the main insight in the surrounding Markdown.
 Use synchronous JavaScript and a single JSX root. No imports, DOM, CSS, files or network. Controls pass their new value directly to onChange.
-${medium}${draft}
+${medium} Keep key values outside graphics.${draft}
 
 \`\`\`dil
 const [n, setN] = useState(3);

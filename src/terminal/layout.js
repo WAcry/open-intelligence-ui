@@ -1,4 +1,5 @@
 import width from 'string-width'
+import { chartRows } from '../core/fields.js'
 
 const graphemes = new Intl.Segmenter()
 
@@ -41,20 +42,13 @@ function wrap(text, columns) {
 }
 
 export function chart(p) {
-  const data = Array.isArray(p.data) ? p.data.slice(0, 4096) : []
-  const series = Array.isArray(p.series) && p.series.length ? p.series.slice(0, 16) : [{ dataKey: 'value' }]
-  const x = typeof p.xAxis === 'string' ? p.xAxis : p.xAxis?.dataKey ?? 'label'
-  const cells = data.map((item, i) => [
-    item?.[x] ?? item?.label ?? i + 1,
-    ...series.map(s => typeof item === 'number' ? item : item?.[s?.dataKey ?? 'value'] ?? '–'),
-  ])
-  if (series.length === 1 && cells.every(([, n]) => Number.isFinite(n) && n >= 0)) {
+  const { headers, cells } = chartRows(p)
+  if (headers.length === 2 && cells.every(([, n]) => Number.isFinite(n) && n >= 0)) {
     const max = Math.max(0, ...cells.map(([, n]) => n)) || 1
     const title = p.series?.[0]?.label ?? p.series?.[0]?.dataKey
     const bars = cells.map(([label, n]) => ({ text: label + '  ' + n, fraction: n / max }))
     return title ? [{ text: title }, ...bars] : bars
   }
-  const headers = [x, ...series.map(s => s?.label ?? s?.dataKey ?? 'value')]
   return [{ table: [headers, ...cells] }]
 }
 

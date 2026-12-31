@@ -396,7 +396,8 @@ function place(parent, el, index) {
   } else if (parent.moveBefore) {
     parent.moveBefore(el, at)
   } else {
-    const focused = el.contains(document.activeElement) ? document.activeElement : null
+    const active = el.getRootNode().activeElement
+    const focused = el.contains(active) ? active : null
     parent.insertBefore(el, at)
     focused?.focus({ preventScroll: true })
   }

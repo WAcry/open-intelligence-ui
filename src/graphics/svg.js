@@ -28,7 +28,12 @@ export function serializeSvg(node, theme = 'light') {
     const { type, props, children } = part
     validateProps(type, props, part !== node)
     let out = '<' + type
-    if (part === node) out += ' xmlns="http://www.w3.org/2000/svg"'
+    if (part === node) {
+      out += ' xmlns="http://www.w3.org/2000/svg"'
+      // Standalone images do not inherit the foreground of the surrounding UI.
+      if (props.color == null) out += ' color="' + paint('primary') + '"'
+      if (props.fill == null) out += ' fill="currentColor"'
+    }
     for (const [name, raw] of Object.entries(props)) {
       if (name === 'xmlns' || name.startsWith('on') || raw == null) continue
       let value = raw

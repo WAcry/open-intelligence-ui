@@ -31,8 +31,19 @@ header { gap: 12px; }
 #logo { width: 32px; color: var(--accent); }
 h1 { font-size: 19px; letter-spacing: -.04em; font-weight: 660; margin: 0; }
 #section { font-size: 16px; color: var(--muted); border-left: 1px solid var(--line); padding-left: 12px; }
-#theme, #stream, #reset, #close { margin-left: auto; }
-button:not(.dil-root *) {
+#theme, #stream, #reset, #close, #binding { margin-left: auto; }
+#binding { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; font-size: 13px; }
+#live { margin: 0; accent-color: var(--accent); width: 16px; height: 16px; }
+#native {
+  --a2ui-color-primary: var(--accent);
+  --a2ui-tabs-header-color: var(--muted);
+  --a2ui-tabs-border: 1px solid var(--line);
+  --a2ui-color-surface: var(--panel);
+  --a2ui-color-on-surface: var(--ink);
+  --a2ui-color-on-background: var(--ink);
+}
+#diagnostic { color: var(--ink); background: var(--panel); padding: 16px; border-left: 3px solid #dd6244; overflow-wrap: anywhere; }
+button:not(.dil-root *, a2ui-surface *) {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -45,8 +56,8 @@ button:not(.dil-root *) {
   color: var(--muted);
   font: 550 13px/1.35 system-ui, sans-serif;
 }
-button:not(.dil-root *):hover { color: var(--ink); background: var(--page); }
-button:not(.dil-root *) svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+button:not(.dil-root *, a2ui-surface *):hover { color: var(--ink); background: var(--page); }
+button:not(.dil-root *, a2ui-surface *) svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #theme { padding: 10px; background: var(--panel); border: 1px solid var(--line); }
 #theme[aria-pressed=true] svg { fill: currentColor; }
 nav { margin: 32px 0 14px; }
@@ -63,11 +74,12 @@ section {
   background: var(--panel);
   box-shadow: 0 2px 5px #172a4905;
 }
-.toolbar { min-height: 62px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.toolbar { flex-wrap: wrap; min-height: 62px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .toolbar label { font-weight: 610; padding-left: 6px; }
 .switch { padding: 3px; border-radius: 10px; background: var(--page); }
 .switch button[aria-pressed=true] { background: var(--panel); box-shadow: 0 1px 3px #12213d24; color: var(--ink); }
 #stage {
+  container-type: inline-size;
   flex: 1;
   min-height: 510px;
   padding: clamp(16px, 3vw, 32px);
@@ -77,14 +89,14 @@ section {
   gap: 14px;
   background: radial-gradient(var(--dot) .85px, transparent 1px) 0 0 / 15px 15px, var(--page);
 }
-#preview:not(:has(.dil-root:empty)), #draft {
+#preview:not(:has(.dil-root:empty)), #native, #draft {
   background: var(--panel);
   border-radius: 14px;
   box-shadow: 0 6px 16px #142b5110;
 }
 #draft { display: flex; flex-wrap: wrap; align-items: center; padding: 10px 14px; }
 #message { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font: inherit; color: inherit; padding: 6px; }
-#console { color: #ecf0fa; background: #162034; border-radius: 12px; padding: 18px; }
+#console { min-width: 0; color: #ecf0fa; background: #162034; border-radius: 12px; padding: 18px; }
 #screen { font: 13px/1.85 var(--mono); margin: 0 0 18px; overflow-x: auto; }
 #screen:focus-visible { outline: 1px solid #9dd6ff; outline-offset: 6px; }
 #keys button { color: #e9f5ff; background: #233551; border: 1px solid #405575; min-width: 39px; }
@@ -116,4 +128,14 @@ footer { margin: 14px 4px; justify-content: space-between; flex-wrap: wrap; font
   nav button[data-example] { font-size: 13px; padding: 8px; }
   #section { display: none; }
   h1 { font-size: 17px; }
+}
+@media (max-width: 440px), (min-width: 841px) and (max-width: 905px) {
+  .switch :is(#web, #tui, #a2ui) svg { display: none; }
+  .switch button:not(.dil-root *, a2ui-surface *) { padding-inline: 7px; }
+}
+@media (max-width: 360px) {
+  nav button[data-example] { padding: 7px 6px; font-size: 12px; }
+  #console { padding: 14px; }
+  #keys { flex-wrap: wrap; }
+  #stream svg { display: none; }
 }

@@ -21,7 +21,7 @@ function nodes(frame, type) {
   return found
 }
 
-for (const options of [{}, { target: 'terminal' }, { followUp: true }, { target: 'terminal', followUp: true }]) {
+for (const options of [{}, { target: 'terminal' }, { target: 'a2ui' }, { followUp: true }, { target: 'terminal', followUp: true }]) {
   test(`the instruction example runs with the host's draft setting ${JSON.stringify(options)}`, t => {
     const prompt = getInstructions(options)
     assert.equal(prompt.includes('terminals'), options.target === 'terminal')

@@ -17,6 +17,7 @@ export interface Component {
 }
 export interface Snapshot { tree: Component; interval: number | null }
 export interface Session {
+  readonly source: string
   snapshot(): Snapshot
   dispatch(handle: Handle, value?: unknown): Snapshot
   refresh(data?: Environment): Snapshot
