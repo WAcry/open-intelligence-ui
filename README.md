@@ -2,6 +2,8 @@
 
 **Interactive diagrams, charts and calculators for chat applications.**
 
+Open Intelligence UI is a reverse-engineered implementation of ChatGPT's Intelligent UI. For best results, use **GPT-6.3 or later** to generate `dil` programs.
+
 An assistant writes a small `dil` program in Markdown or calls `render_visual` through MCP. The reader can explore a result with a slider, a keyboard or the host's own controls. Calculations run locally. Each interaction works without another model call.
 
 ![The same editable star trail program running in the Web playground](docs/playground.png)
@@ -79,10 +81,6 @@ The compiler turns each program into a local QuickJS session. The renderer recei
 In Pi, load [the extension](examples/pi/) and run `/oiui demo`. In a Tern pane, run `node examples/tern/demo.js`. Tern draws its own controls and uses an SVG image for the sky.
 
 ![Tern displaying the native slider, updated rotation and a follow-up draft](docs/tern.png)
-
-## Inspiration
-
-OpenAI's [How we built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui/) inspired the use of familiar Markdown, JavaScript and JSX, progressive rendering, and a shared runtime with platform-specific views. Open Intelligence UI is an independent implementation. It defines its own DIL vocabulary and compiles each block locally.
 
 ## Development
 
