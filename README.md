@@ -2,7 +2,7 @@
 
 **Interactive diagrams, charts and calculators for chat applications.**
 
-Open Intelligence UI is a reverse-engineered implementation of ChatGPT's Intelligent UI. For best results, use **GPT-6.3 or later** to generate `dil` programs.
+Open Intelligence UI is a reverse-engineered implementation of ChatGPT Web's Intelligent UI. For best results, use **GPT-6.3 or later**. This project is not built on OpenUI.
 
 An assistant writes a small `dil` program in Markdown or calls `render_visual` through MCP. The reader can explore a result with a slider, a keyboard or the host's own controls. Calculations run locally. Each interaction works without another model call.
 
